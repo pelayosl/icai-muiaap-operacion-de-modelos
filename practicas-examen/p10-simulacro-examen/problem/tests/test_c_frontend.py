@@ -1,13 +1,13 @@
 """Bloque C - Integracion del frontend con la API (NO MODIFICAR)."""
+import cliente_api
 import httpx
 import pytest
+from conftest import CABECERAS, modelo_falso
 from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
 import app.dependencies as dependencias
-import cliente_api
 from app.main import app as api
-from conftest import CABECERAS, modelo_falso
 from envios.config import RAIZ
 
 RESPUESTA_OK = {"probabilidad_retraso": 0.1, "nivel": "a_tiempo", "version_modelo": "x"}

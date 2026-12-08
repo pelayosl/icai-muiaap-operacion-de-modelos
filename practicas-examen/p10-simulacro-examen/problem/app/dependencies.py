@@ -3,16 +3,21 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
 
-from envios.model.cargador import ModeloCargado, ModeloIncompatible, cargar_modelo
+from src.envios.model.cargador import ModeloCargado, ModeloIncompatible, cargar_modelo
 
 MENSAJE_MODELO_NO_DISPONIBLE = "Modelo no disponible"
 
 
 def obtener_modelo() -> ModeloCargado:
     """Modelo cargado, o 503 si no se puede cargar."""
-    # TODO C1: si el modelo no esta disponible, responde 503 con
-    #   {"detail": "Modelo no disponible"} sin filtrar detalles internos.
-    raise NotImplementedError("TODO C1: obtener_modelo")
+    try:
+        return cargar_modelo()
+    except (FileNotFoundError, ModeloIncompatible):
+        # No se filtra la ruta ni el mensaje interno al cliente.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=MENSAJE_MODELO_NO_DISPONIBLE,
+        ) from None
 
 
 # (HECHO) Tipo para pedir el modelo en una ruta: def ruta(modelo: ModeloDep)

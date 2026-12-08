@@ -1,8 +1,8 @@
 """Bloque B - Carga del modelo e inferencia (NO MODIFICAR)."""
 import joblib
 import pytest
-
 from conftest import modelo_falso
+
 from envios import inference
 from envios.config import VERSION_MODELO
 from envios.data.features import VARIABLES

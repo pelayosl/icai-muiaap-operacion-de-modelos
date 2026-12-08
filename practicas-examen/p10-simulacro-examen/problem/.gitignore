@@ -9,5 +9,11 @@ wheels/
 # Entorno virtual (se recrea con uv sync)
 .venv
 
+# Artefactos de modelo (se regeneran con `uv run entrenar`)
+models/
+
+# Secretos locales
+.env
+
 # Caches
 .pytest_cache/

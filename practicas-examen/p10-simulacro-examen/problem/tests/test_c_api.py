@@ -1,10 +1,10 @@
 """Bloque C - API FastAPI (NO MODIFICAR)."""
 import pytest
+from conftest import CABECERAS, modelo_falso
 from fastapi.testclient import TestClient
 
 import app.dependencies as dependencias
 from app.main import app
-from conftest import CABECERAS, modelo_falso
 
 cliente = TestClient(app, headers=CABECERAS)
 anonimo = TestClient(app)

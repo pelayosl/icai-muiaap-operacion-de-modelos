@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[oc]
+.git/
+.pytest_cache/
+.ruff_cache/
+# Secretos: nunca dentro de la imagen
+.env
+# El modelo se entrena al construir la imagen de la API
+models/
+tests/
+scripts/
