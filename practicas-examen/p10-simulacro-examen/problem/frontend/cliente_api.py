@@ -53,15 +53,36 @@ def traducir_errores(detalle: list[dict]) -> list[str]:
 
 def crear_cliente() -> httpx.Client:
     """Cliente con URL base, cabecera X-API-Key y timeout."""
-    # TODO C4a
-    raise NotImplementedError("TODO C4a: crear_cliente")
+    return httpx.Client(
+        base_url=API_URL,
+        headers={"X-Api-Key": API_KEY},
+        timeout=TIMEOUT_SEGUNDOS
+    )
 
 
 def consultar(valores: dict, cliente: httpx.Client | None = None) -> Respuesta:
     """POST /predict y traduccion del resultado a una Respuesta."""
-    # TODO C4b: usa el cliente que te pasen o crea uno (y cierralo tu solo
-    #   si lo has creado tu). Traduce el resultado:
-    #     200 -> prediccion | 422 -> traducir_errores | 401 | 503 |
-    #     API que no responde | cualquier otra cosa
-    #   con los mensajes definidos arriba.
-    raise NotImplementedError("TODO C4b: consultar")
+    if cliente is None:
+        with crear_cliente() as cliente:
+            return consultar(valores, cliente)
+    try:
+        response = cliente.post("/predict", json=valores)
+    except httpx.RequestError:
+            return Respuesta(ok=False, errores=[MENSAJE_API_NO_DISPONIBLE])
+        
+    if response.status_code==200:
+        try:
+            return Respuesta(ok=True, prediccion=PrediccionSalida.model_validate(response.json()))
+        except Exception:
+            return Respuesta(ok=False, errores=[MENSAJE_ERROR_INESPERADO])
+            
+    if response.status_code==422:
+        return Respuesta(ok=False, errores=traducir_errores(response.json()["detail"]))
+            
+    if response.status_code==401:
+        return Respuesta(ok=False, errores=[MENSAJE_NO_AUTORIZADO])
+            
+    if response.status_code==503:
+        return Respuesta(ok=False, errores=[MENSAJE_MODELO_NO_DISPONIBLE])
+    
+    return Respuesta(ok=False, errores=[MENSAJE_ERROR_INESPERADO])

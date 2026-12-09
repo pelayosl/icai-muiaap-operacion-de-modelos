@@ -17,17 +17,18 @@ VARIABLES = NUMERICAS + CATEGORICAS
 
 def validar_campos(datos: dict) -> None:
     """Lanza ValueError si faltan variables o sobran campos."""
-    # TODO: calcula que variables de VARIABLES no estan en `datos` y que claves
-    #   de `datos` no estan en VARIABLES. Si hay alguna, lanza ValueError con un
-    #   mensaje que incluya sus nombres (el usuario tiene que saber que corregir).
-    #   Comprobacion: tests/test_features.py::test_validar_campos_*
-    raise NotImplementedError("TODO: validar_campos")
-
+    for var in VARIABLES:
+        if var not in datos:
+            raise ValueError(f"Falta la variable: {var}")
+    for key in datos.keys():
+        if key not in VARIABLES:
+            raise ValueError(f"Variable no esperada: {key}")
+    
 
 def preparar_fila(datos: dict) -> pd.DataFrame:
     """Devuelve un DataFrame de una fila con las columnas en el orden de VARIABLES."""
-    # TODO: valida los campos y construye un pd.DataFrame de UNA fila con
-    #   columns=VARIABLES. El modelo se entreno con ese orden: un diccionario
-    #   puede llegar desordenado y no debe importar.
-    #   Comprobacion: tests/test_features.py::test_preparar_fila_*
-    raise NotImplementedError("TODO: preparar_fila")
+    validar_campos(datos)
+    return pd.DataFrame(
+        [[datos[v] for v in VARIABLES]],
+        columns=VARIABLES
+    )

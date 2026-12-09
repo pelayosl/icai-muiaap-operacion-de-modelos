@@ -11,3 +11,9 @@ wheels/
 
 # Caches
 .pytest_cache/
+
+# Modelos generados
+models/
+
+# Secretos
+.env

@@ -10,10 +10,14 @@ MENSAJE_MODELO_NO_DISPONIBLE = "Modelo no disponible"
 
 def obtener_modelo() -> ModeloCargado:
     """Modelo cargado, o 503 si no se puede cargar."""
-    # TODO C1: si el modelo no esta disponible, responde 503 con
-    #   {"detail": "Modelo no disponible"} sin filtrar detalles internos.
-    raise NotImplementedError("TODO C1: obtener_modelo")
-
+    try:
+        modelo = cargar_modelo()
+    except (ModeloIncompatible, FileNotFoundError):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Modelo no disponible"
+        )
+    return modelo
 
 # (HECHO) Tipo para pedir el modelo en una ruta: def ruta(modelo: ModeloDep)
 ModeloDep = Annotated[ModeloCargado, Depends(obtener_modelo)]

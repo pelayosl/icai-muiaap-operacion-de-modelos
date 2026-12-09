@@ -12,6 +12,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from pathlib import Path
 
 NUMERICAS = [
     "antelacion_dias",
@@ -26,19 +27,11 @@ CATEGORICAS = ["canal"]
 VARIABLES = NUMERICAS + CATEGORICAS
 OBJETIVO = "cancelada"
 
-# TODO 1 (rutas): estas rutas dependen de la carpeta desde la que ejecutes el
-#   script. Define RAIZ como la carpeta raiz del proyecto a partir de __file__
-#   (investiga pathlib.Path(__file__).resolve().parents) y construye:
-#     RUTA_DATOS  -> RAIZ / data / raw / reservas_hotel.csv
-#     RUTA_MODELO -> RAIZ / models / modelo.joblib
-#   Comprobacion: tests/test_train.py::test_rutas_relativas_a_la_raiz
-RUTA_DATOS = "reservas_hotel.csv"
-RUTA_MODELO = "modelo.joblib"
+RAIZ = Path(__file__).resolve().parents[2]  # train.py -> reservas -> src -> raiz
+RUTA_DATOS = RAIZ / "data" / "raw" / "reservas_hotel.csv"
+RUTA_MODELO = RAIZ / "models" / "modelo.joblib"
 
-# TODO 2 (reproducibilidad): sin semilla, cada entrenamiento da una metrica
-#   distinta. Fija SEMILLA a un entero y usala en train_test_split.
-#   Comprobacion: tests/test_train.py::test_entrenamiento_reproducible
-SEMILLA = None
+SEMILLA = 42
 
 
 def cargar_datos(ruta=RUTA_DATOS) -> pd.DataFrame:
@@ -66,7 +59,7 @@ def entrenar(ruta=RUTA_DATOS):
     datos = cargar_datos(ruta)
     X = datos[VARIABLES]
     y = datos[OBJETIVO]
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=SEMILLA)
     modelo = construir_modelo()
     modelo.fit(X_train, y_train)
     predicciones = modelo.predict(X_test)
@@ -79,9 +72,8 @@ def entrenar(ruta=RUTA_DATOS):
 
 
 def guardar_modelo(modelo, ruta=RUTA_MODELO):
-    # TODO 3: crea la carpeta de destino si no existe (Path.mkdir con parents
-    #   y exist_ok) antes de guardar.
-    #   Comprobacion: tests/test_train.py::test_guardar_modelo
+    ruta = Path(ruta)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(modelo, ruta)
     return ruta
 

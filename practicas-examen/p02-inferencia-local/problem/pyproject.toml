@@ -12,7 +12,7 @@ dependencies = [
 
 [project.scripts]
 entrenar = "reservas.train:main"
-# TODO: anade aqui el script "predecir" que ejecute la funcion main de reservas.predict
+predecir = "reservas.predict:main"
 
 [dependency-groups]
 dev = [
